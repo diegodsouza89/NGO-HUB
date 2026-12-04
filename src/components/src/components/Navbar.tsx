@@ -93,7 +93,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="flex items-center gap-1.5 border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer"
               >
                 <ShieldCheck className="w-4 h-4 text-emerald-700" />
-                <span>Scam Check</span>
+                <span>Spam Email Check Tool</span>
               </button>
             )}
             {/* User Member Portal Account Button */}
