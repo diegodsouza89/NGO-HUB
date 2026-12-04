@@ -1,5 +1,5 @@
-import React from 'react';
-import { Building2, PhoneCall, Mail, ShieldCheck, Heart, Globe } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Building2, PhoneCall, Mail, ShieldCheck, Heart, Globe, Eye } from 'lucide-react';
 import { SiteSettings, Language, SUPPORTED_LANGUAGES } from '../types';
 
 interface FooterProps {
@@ -9,6 +9,43 @@ interface FooterProps {
   onOpenContact: () => void;
   onNavigateHome: () => void;
 }
+
+// Public website visit counter (data from /api/visits, one count per visitor per day).
+const VisitCounter: React.FC = () => {
+  const [counts, setCounts] = useState<{ total: number; today: number } | null>(null);
+
+  useEffect(() => {
+    let alreadyCounted = false;
+    try {
+      alreadyCounted = sessionStorage.getItem('ngo_visit_counted') === '1';
+    } catch (e) {
+      // Storage blocked - just count once per page load.
+    }
+    fetch('/api/visits', { method: alreadyCounted ? 'GET' : 'POST' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && typeof data.total === 'number') {
+          setCounts({ total: data.total, today: data.today || 0 });
+          try {
+            sessionStorage.setItem('ngo_visit_counted', '1');
+          } catch (e) {
+            // ignore
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  if (!counts) return null;
+  return (
+    <div className="flex items-center gap-1.5 text-slate-500 font-medium">
+      <Eye className="w-3.5 h-3.5 text-emerald-700" />
+      <span>
+        Total visits: {counts.total.toLocaleString('en-IN')} · Today: {counts.today.toLocaleString('en-IN')}
+      </span>
+    </div>
+  );
+};
 
 export const Footer: React.FC<FooterProps> = ({
   settings,
@@ -78,6 +115,7 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Copyright */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
           <p>© {new Date().getFullYear()} {settings.siteName}. All rights reserved.</p>
+          <VisitCounter />
           <div className="flex items-center gap-1 text-slate-500 font-medium">
             <span>Empowering non-profits and social impact organizations</span>
             <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
