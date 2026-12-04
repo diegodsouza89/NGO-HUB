@@ -52,10 +52,10 @@ export interface ScamLabels {
 
 const en: ScamLabels = {
   heroCta: "Got a suspicious message? Check if it's a scam",
-  navLink: 'Is this a scam? Check it',
+  navLink: 'Spam Email Check Tool',
   back: 'Back to Hub',
   badge: "Don't trust. Verify.",
-  title: 'Is this a scam?',
+  title: 'Spam Email Check Tool',
   intro: 'Free checker for NGOs. Paste a suspicious email, WhatsApp, SMS, link, phone number or sender address - or upload a screenshot.',
   placeholder: 'Paste a suspicious email, message, link, phone number or sender address here...',
   addScreenshot: 'Add a screenshot',
