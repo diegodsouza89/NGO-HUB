@@ -188,7 +188,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             const pct = (n: number) => (n > 0 ? Math.max(6, Math.round((n / maxDayViews) * 100)) : 0);
             return (
               <div key={idx} className="flex-1 flex flex-col items-center h-full justify-end group relative">
-                <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-8 bg-slate-900 text-white text-[10px] px-2 py-0.5 rounded-md pointer-events-none whitespace-nowrap z-10 shadow">
+                <div className={`opacity-0 group-hover:opacity-100 transition-opacity absolute -top-8 bg-slate-900 text-white text-[10px] px-2 py-0.5 rounded-md pointer-events-none whitespace-nowrap z-10 shadow ${idx < 3 ? 'left-0' : idx >= analytics.days.length - 3 ? 'right-0' : ''}`}>
                   {day.siteVisitors} site visitors · {day.views} views · {day.visitors} readers ({day.displayDate})
                 </div>
 
