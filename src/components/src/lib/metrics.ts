@@ -12,6 +12,8 @@ import { getAdminKey } from './tickets';
 const ENDPOINT = '/api/metrics';
 
 export interface ServerMetrics {
+  /** Whole-site visitors, one per visitor per day (older servers omit this). */
+  siteVisits?: { total: number; today: number; inRange: number; byDate: Record<string, number> };
   totals: { views: number; downloads: number };
   visitorsInRange: number;
   days: number;

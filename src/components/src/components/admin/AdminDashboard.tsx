@@ -13,7 +13,8 @@ import {
   ArrowUpRight,
   Edit3,
   Download,
-  Users
+  Users,
+  MousePointerClick
 } from 'lucide-react';
 import { Article, Category, SupportTicket } from '../../types';
 import { getAnalyticsData } from '../../lib/storage';
@@ -52,7 +53,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     };
   }, []);
   const analytics = getAnalyticsData();
-  const maxDayViews = Math.max(...analytics.days.map(d => d.views), 10);
+  const maxDayViews = Math.max(...analytics.days.map(d => Math.max(d.views, d.siteVisitors)), 10);
   const openTicketsCount = tickets.filter(t => t.status === 'open').length;
 
   return (
@@ -80,7 +81,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       </div>
 
       {/* KPI Cards Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+        {/* Site Visitors - same count as the public homepage "Total visits" */}
+        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+          <div className="flex items-center justify-between text-slate-400 mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Site Visitors</span>
+            <MousePointerClick className="w-5 h-5 text-emerald-600" />
+          </div>
+          <div className="text-2xl font-bold text-slate-900">{analytics.siteVisitsTotal}</div>
+          <div className="text-[11px] text-emerald-700 font-semibold mt-1">
+            {analytics.siteVisitsToday} today · {analytics.siteVisits14d} in last 14 days
+          </div>
+        </div>
+
         {/* Total Readership */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
           <div className="flex items-center justify-between text-slate-400 mb-2">
@@ -142,18 +155,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div>
             <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
               <BarChart3 className="w-5 h-5 text-sky-800" />
-              14-Day Knowledge Article Traffic Trend
+              14-Day Site & Article Traffic Trend
             </h3>
             <p className="text-slate-500 text-xs mt-0.5">
-              Daily readership across all non-profit technology guides and toolkits.
+              Daily site visitors and readership across all non-profit technology guides and toolkits.
             </p>
+            <div className="flex items-center gap-4 mt-2 text-[11px] text-slate-600">
+              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-emerald-500" />Site visitors</span>
+              <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-sky-700" />Article views</span>
+            </div>
           </div>
           {analytics.metricsLive ? (
             <span
               title={analytics.metricsUpdatedAt ? `Updated ${new Date(analytics.metricsUpdatedAt).toLocaleTimeString('en-IN')}` : undefined}
               className="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200"
             >
-              Live · {analytics.visitors14d} visitors in 14 days
+              Live · {analytics.siteVisits14d} site visitors · {analytics.visitors14d} readers in 14 days
             </span>
           ) : (
             <span
@@ -168,17 +185,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         {/* CSS Bar Chart */}
         <div className="h-48 flex items-end justify-between gap-1 sm:gap-2 pt-6 pb-2 border-b border-slate-200">
           {analytics.days.map((day, idx) => {
-            const heightPercent = day.views > 0 ? Math.max(6, Math.round((day.views / maxDayViews) * 100)) : 0;
+            const pct = (n: number) => (n > 0 ? Math.max(6, Math.round((n / maxDayViews) * 100)) : 0);
             return (
               <div key={idx} className="flex-1 flex flex-col items-center h-full justify-end group relative">
                 <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-8 bg-slate-900 text-white text-[10px] px-2 py-0.5 rounded-md pointer-events-none whitespace-nowrap z-10 shadow">
-                  {day.views} views · {day.visitors} visitors ({day.displayDate})
+                  {day.siteVisitors} site visitors · {day.views} views · {day.visitors} readers ({day.displayDate})
                 </div>
 
-                <div 
-                  style={{ height: `${heightPercent}%` }}
-                  className="w-full max-w-[28px] bg-gradient-to-t from-sky-800 to-sky-600 rounded-t-md group-hover:from-sky-700 group-hover:to-sky-500 transition-all shadow-2xs"
-                ></div>
+                <div className="w-full max-w-[28px] h-full flex items-end gap-0.5">
+                  <div
+                    style={{ height: `${pct(day.siteVisitors)}%` }}
+                    className="flex-1 bg-gradient-to-t from-emerald-600 to-emerald-400 rounded-t-md group-hover:from-emerald-500 transition-all shadow-2xs"
+                  ></div>
+                  <div
+                    style={{ height: `${pct(day.views)}%` }}
+                    className="flex-1 bg-gradient-to-t from-sky-800 to-sky-600 rounded-t-md group-hover:from-sky-700 group-hover:to-sky-500 transition-all shadow-2xs"
+                  ></div>
+                </div>
                 <span className="text-[10px] text-slate-400 mt-2 font-mono truncate w-full text-center">
                   {day.displayDate.split(' ')[1]}
                 </span>

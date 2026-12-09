@@ -423,7 +423,7 @@ export function getAnalyticsData() {
     loginsByDate[key] = (loginsByDate[key] || 0) + 1;
   });
 
-  const days: { date: string; displayDate: string; logins: number; views: number; visitors: number; downloads: number }[] = [];
+  const days: { date: string; displayDate: string; logins: number; views: number; visitors: number; downloads: number; siteVisitors: number }[] = [];
   for (let i = 13; i >= 0; i--) {
     const ms = Date.now() - i * 24 * 60 * 60 * 1000;
     const dateStr = istDateKey(ms);
@@ -436,6 +436,7 @@ export function getAnalyticsData() {
       views: day?.views || 0,
       visitors: day?.visitors || 0,
       downloads: day?.downloads || 0,
+      siteVisitors: metrics?.siteVisits?.byDate[dateStr] || 0,
     });
   }
 
@@ -453,6 +454,9 @@ export function getAnalyticsData() {
     metricsError: getMetricsError(),
     metricsUpdatedAt: metrics?.generatedAt || null,
     visitors14d: metrics?.visitorsInRange || 0,
+    siteVisitsTotal: metrics?.siteVisits?.total || 0,
+    siteVisitsToday: metrics?.siteVisits?.today || 0,
+    siteVisits14d: metrics?.siteVisits?.inRange || 0,
     totalViews,
     totalDownloads,
     totalBookmarks,

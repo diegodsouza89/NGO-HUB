@@ -14,7 +14,8 @@
  *
  * METHODS
  *   POST /api/metrics   public - { kind: 'view' | 'download', articleId, language?, userId? }
- *   GET  /api/metrics   admin  - aggregated totals, per-article counts, daily trend
+ *   GET  /api/metrics   admin  - aggregated totals, per-article counts, daily trend,
+ *                                 and whole-site visitors (from /api/visits' site_visits table)
  *
  * PRIVACY
  *   No IP address is stored. A visitor is identified only by
@@ -88,6 +89,14 @@ async function ensureSchema(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS idx_events_date ON article_events (date, kind)'),
     db.prepare('CREATE INDEX IF NOT EXISTS idx_events_article ON article_events (article_id, kind)'),
     db.prepare('CREATE INDEX IF NOT EXISTS idx_events_visitor ON article_events (visitor_hash, timestamp)'),
+    // Written by /api/visits (one row per visitor per day). Created here too so
+    // the dashboard still loads before the first site visit is recorded.
+    db.prepare(
+      'CREATE TABLE IF NOT EXISTS site_visits (' +
+        'visitor_hash TEXT NOT NULL, date TEXT NOT NULL, timestamp INTEGER NOT NULL, ' +
+        'PRIMARY KEY (visitor_hash, date))'
+    ),
+    db.prepare('CREATE INDEX IF NOT EXISTS idx_site_visits_date ON site_visits (date)'),
   ]);
   schemaReady = true;
 }
@@ -175,7 +184,8 @@ async function readMetrics(request, env) {
   const now = Date.now();
   const from = istDate(now - (days - 1) * 24 * 60 * 60 * 1000);
 
-  const [totals, perArticle, daily, uniqueAll] = await db.batch([
+  const today = istDate(now);
+  const [totals, perArticle, daily, uniqueAll, siteAll, siteDaily] = await db.batch([
     db.prepare(
       "SELECT SUM(kind = 'view') AS views, SUM(kind = 'download') AS downloads FROM article_events"
     ),
@@ -192,6 +202,9 @@ async function readMetrics(request, env) {
     db
       .prepare('SELECT COUNT(DISTINCT visitor_hash) AS visitors FROM article_events WHERE date >= ?')
       .bind(from),
+    // Whole-site visitors (same numbers as the public "Total visits" counter).
+    db.prepare('SELECT COUNT(*) AS n FROM site_visits'),
+    db.prepare('SELECT date, COUNT(*) AS n FROM site_visits WHERE date >= ? GROUP BY date').bind(from),
   ]);
 
   const t = (totals.results && totals.results[0]) || {};
@@ -208,7 +221,21 @@ async function readMetrics(request, env) {
     };
   }
 
+  const siteByDate = {};
+  let siteInRange = 0;
+  for (const row of siteDaily.results || []) {
+    const n = Number(row.n) || 0;
+    siteByDate[row.date] = n;
+    siteInRange += n;
+  }
+
   return json({
+    siteVisits: {
+      total: Number(((siteAll.results || [])[0] || {}).n) || 0,
+      today: siteByDate[today] || 0,
+      inRange: siteInRange,
+      byDate: siteByDate,
+    },
     totals: { views: Number(t.views) || 0, downloads: Number(t.downloads) || 0 },
     visitorsInRange: Number(((uniqueAll.results || [])[0] || {}).visitors) || 0,
     days,
