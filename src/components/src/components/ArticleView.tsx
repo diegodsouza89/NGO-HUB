@@ -1091,7 +1091,7 @@ export const ArticleView: React.FC<ArticleViewProps> = ({
               <h1>{title}</h1>
               {structure.subtitle && <p>{structure.subtitle}</p>}
               <p style={{ fontSize: '9pt', color: '#475569', margin: '6px 0 0' }}>
-                NGO Knowledge Hub — Impact Foundation India
+                NGO Knowledge Hub
               </p>
             </div>
 
